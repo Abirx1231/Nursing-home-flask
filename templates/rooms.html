@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Rooms</h1>
+
+<form class="row g-2 mb-4" method="post" action="{{ url_for('create_room') }}">
+  <div class="col-md-5">
+    <input class="form-control" name="code" placeholder="Room code (e.g., 201)" required>
+  </div>
+  <div class="col-md-3">
+    <input class="form-control" name="capacity" type="number" min="1" value="1" required>
+  </div>
+  <div class="col-md-4">
+    <button class="btn btn-primary w-100">Add Room (auto-create beds)</button>
+  </div>
+</form>
+
+<table class="table table-striped">
+  <thead><tr><th>Room</th><th>Beds</th></tr></thead>
+  <tbody>
+  {% for rm in rooms %}
+    <tr>
+      <td>{{ rm.code }}</td>
+      <td>
+        {% for b in rm.beds %}
+          <span class="badge text-bg-secondary">Bed {{ b.code }}</span>
+        {% endfor %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

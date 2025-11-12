@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1>Phones</h1>
+  <form method="get" class="d-flex">
+    <select class="form-select me-2" name="status">
+      <option value="">All</option>
+      <option value="available" {% if status=='available' %}selected{% endif %}>Available</option>
+      <option value="assigned" {% if status=='assigned' %}selected{% endif %}>Assigned</option>
+      <option value="lost" {% if status=='lost' %}selected{% endif %}>Lost</option>
+      <option value="retired" {% if status=='retired' %}selected{% endif %}>Retired</option>
+    </select>
+    <button class="btn btn-outline-secondary">Filter</button>
+  </form>
+</div>
+
+<form class="row g-2 mb-4" method="post" action="{{ url_for('create_phone') }}">
+  <div class="col-md-4">
+    <input class="form-control" name="e164" placeholder="+18705550000" required>
+  </div>
+  <div class="col-md-4">
+    <input class="form-control" name="carrier" placeholder="Carrier">
+  </div>
+  <div class="col-md-4">
+    <button class="btn btn-primary w-100">Add Phone</button>
+  </div>
+</form>
+
+<table class="table table-striped">
+  <thead><tr><th>Number</th><th>Carrier</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for p in phones %}
+    <tr>
+      <td>{{ p.e164 }}</td>
+      <td>{{ p.carrier or '—' }}</td>
+      <td><span class="badge text-bg-{{ 'success' if p.status=='available' else 'secondary' }}">{{ p.status }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

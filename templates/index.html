@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="mb-4">Dashboard</h1>
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="card"><div class="card-body">
+      <div class="h6 text-muted">In-house Residents</div>
+      <div class="display-6">{{ in_house }}</div>
+    </div></div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card"><div class="card-body">
+      <div class="h6 text-muted">Total Residents</div>
+      <div class="display-6">{{ total_residents }}</div>
+    </div></div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card"><div class="card-body">
+      <div class="h6 text-muted">Available Phones</div>
+      <div class="display-6">{{ phones_available }}</div>
+    </div></div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card"><div class="card-body">
+      <div class="h6 text-muted">Total Phones</div>
+      <div class="display-6">{{ total_phones }}</div>
+    </div></div>
+  </div>
+</div>
+
+<h5>Recently Added Residents</h5>
+<table class="table table-sm table-striped">
+  <thead><tr><th>Name</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for r in residents %}
+    <tr>
+      <td><a href="{{ url_for('resident_detail', resident_id=r.id) }}">{{ r.last_name }}, {{ r.first_name }}</a></td>
+      <td>
+        {% if r.in_house %}
+          <span class="badge text-bg-success">In-house</span>
+        {% else %}
+          <span class="badge text-bg-secondary">Not here</span>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

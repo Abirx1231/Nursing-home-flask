@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1>Residents</h1>
+  <form class="d-flex" method="get">
+    <input class="form-control me-2" type="search" name="q" placeholder="Search name..." value="{{ q or '' }}">
+    <button class="btn btn-outline-secondary" type="submit">Search</button>
+  </form>
+</div>
+
+<form class="row g-2 mb-4" method="post" action="{{ url_for('create_resident') }}">
+  <div class="col-md-3">
+    <input class="form-control" name="first_name" placeholder="First name" required>
+  </div>
+  <div class="col-md-3">
+    <input class="form-control" name="last_name" placeholder="Last name" required>
+  </div>
+  <div class="col-md-3">
+    <input class="form-control" name="dob" placeholder="DOB (YYYY-MM-DD)">
+  </div>
+  <div class="col-md-3">
+    <button class="btn btn-primary w-100">Add Resident</button>
+  </div>
+</form>
+
+<table class="table table-striped">
+  <thead><tr><th>Name</th><th>DOB</th><th>Status</th></tr></thead>
+  <tbody>
+    {% for r in residents %}
+      <tr>
+        <td><a href="{{ url_for('resident_detail', resident_id=r.id) }}">{{ r.last_name }}, {{ r.first_name }}</a></td>
+        <td>{{ r.dob or '—' }}</td>
+        <td>{% if r.in_house %}<span class="badge text-bg-success">In-house</span>{% else %}<span class="badge text-bg-secondary">Not here</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

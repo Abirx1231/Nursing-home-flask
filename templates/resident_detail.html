@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ r.first_name }} {{ r.last_name }}</h1>
+<p class="text-muted">DOB: {{ r.dob or '—' }}</p>
+
+<!-- Optional status chip -->
+<p>
+  {% if r.in_house %}
+    <span class="badge text-bg-success">In-house</span>
+  {% else %}
+    <span class="badge text-bg-secondary">Not here</span>
+  {% endif %}
+</p>
+
+<div class="row g-4">
+  <!-- Stays (Rooms/Beds) -->
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Stays (Rooms/Beds)</span>
+        <button type="button" id="toggle-stay" class="btn btn-sm btn-outline-primary" data-edit="0">Edit</button>
+      </div>
+      <div class="card-body">
+        <!-- Hidden until "Edit" is pressed -->
+        <form class="row g-2 mb-3 stay-editable d-none" method="post" action="{{ url_for('check_in') }}">
+          <input type="hidden" name="resident_id" value="{{ r.id }}">
+          <div class="col-md-5">
+            <select class="form-select" name="bed_id" required>
+              <option value="">Select bed</option>
+              {% for b in beds %}
+                <option value="{{ b.id }}">{{ b.room.code }} - Bed {{ b.code }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <input class="form-control" name="start_date" placeholder="Start YYYY-MM-DD" required>
+          </div>
+          <div class="col-md-3">
+            <button class="btn btn-primary w-100">Check In</button>
+          </div>
+        </form>
+
+        <table class="table table-sm">
+          <thead><tr><th>Bed</th><th>Start</th><th>End</th><th></th></tr></thead>
+          <tbody>
+            {% for s in r.stays|sort(attribute='start_date', reverse=True) %}
+            <tr>
+              <td>{{ s.bed.room.code }}-{{ s.bed.code }}</td>
+              <td>{{ s.start_date }}</td>
+              <td>{{ s.end_date or '—' }}</td>
+              <td>
+                {% if s.status == 'active' %}
+                <!-- Hidden until "Edit" is pressed -->
+                <form class="d-flex stay-editable d-none" method="post" action="{{ url_for('check_out', stay_id=s.id) }}">
+                  <input class="form-control form-control-sm me-2" name="end_date" placeholder="YYYY-MM-DD" required>
+                  <button class="btn btn-sm btn-outline-secondary">Check Out</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phone Assignments -->
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Phone Assignments</span>
+        <button type="button" id="toggle-phone" class="btn btn-sm btn-outline-primary" data-edit="0">Edit</button>
+      </div>
+      <div class="card-body">
+        <!-- Hidden until "Edit" is pressed -->
+        <form class="row g-2 mb-3 phone-editable d-none" method="post" action="{{ url_for('assign_phone') }}">
+          <input type="hidden" name="resident_id" value="{{ r.id }}">
+          <div class="col-md-5">
+            <select class="form-select" name="phone_id" required>
+              <option value="">Select phone</option>
+              {% for p in phones %}
+                <option value="{{ p.id }}">{{ p.e164 }} {% if p.status != 'available' %} ({{ p.status }}){% endif %}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <input class="form-control" name="start_date" placeholder="Start YYYY-MM-DD" required>
+          </div>
+          <div class="col-md-3">
+            <button class="btn btn-primary w-100">Assign</button>
+          </div>
+        </form>
+
+        <table class="table table-sm">
+          <thead><tr><th>Phone</th><th>Start</th><th>End</th><th></th></tr></thead>
+          <tbody>
+            {% for a in r.phone_assignments|sort(attribute='start_date', reverse=True) %}
+            <tr>
+              <td>{{ a.phone.e164 }}</td>
+              <td>{{ a.start_date }}</td>
+              <td>{{ a.end_date or '—' }}</td>
+              <td>
+                {% if a.status == 'active' %}
+                <!-- Hidden until "Edit" is pressed -->
+                <form class="d-flex phone-editable d-none" method="post" action="{{ url_for('end_assignment', assignment_id=a.id) }}">
+                  <input class="form-control form-control-sm me-2" name="end_date" placeholder="YYYY-MM-DD" required>
+                  <button class="btn btn-sm btn-outline-secondary">End</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notes -->
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Notes</span>
+        <button type="button" id="toggle-notes" class="btn btn-sm btn-outline-primary" data-edit="0">Edit</button>
+      </div>
+      <div class="card-body">
+        <!-- Hidden until "Edit" is pressed -->
+        <form class="row g-2 mb-3 notes-editable d-none" method="post" action="{{ url_for('add_note', resident_id=r.id) }}">
+          <div class="col-md-9">
+            <input class="form-control" name="body" placeholder="Write a note..." required>
+          </div>
+          <div class="col-md-2 form-check d-flex align-items-center">
+            <input class="form-check-input me-2" type="checkbox" name="pinned" id="pinned">
+            <label class="form-check-label" for="pinned">Pin</label>
+          </div>
+          <div class="col-md-1">
+            <button class="btn btn-primary w-100">Add</button>
+          </div>
+        </form>
+
+        <ul class="list-group">
+          {% for n in r.notes|sort(attribute='created_at', reverse=True) %}
+          <li class="list-group-item d-flex justify-content-between align-items-start">
+            <div>
+              {% if n.pinned %}<span class="badge text-bg-warning me-1">Pinned</span>{% endif %}
+              {{ n.body }}
+              <div class="text-muted small">{{ n.created_at }}</div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tiny toggler JS -->
+<script>
+  function toggleSection(btnId, selector) {
+    const btn = document.getElementById(btnId);
+    const editing = btn.getAttribute('data-edit') === '1';
+    const next = editing ? '0' : '1';
+    btn.setAttribute('data-edit', next);
+    btn.textContent = next === '1' ? 'Done' : 'Edit';
+    document.querySelectorAll(selector).forEach(el => {
+      el.classList.toggle('d-none', next !== '1');
+    });
+  }
+
+  document.getElementById('toggle-stay')?.addEventListener('click', () =>
+    toggleSection('toggle-stay', '.stay-editable')
+  );
+  document.getElementById('toggle-phone')?.addEventListener('click', () =>
+    toggleSection('toggle-phone', '.phone-editable')
+  );
+  document.getElementById('toggle-notes')?.addEventListener('click', () =>
+    toggleSection('toggle-notes', '.notes-editable')
+  );
+</script>
+{% endblock %}
